@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyde Park Shymkent — квартира 112 м²</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet luxury, a developer's private showroom film
+   IDEA: the page is a camera dolly — scrolling moves the lens through the real rendered apartment
+   PICTURE: full-bleed Cycles frame sequence, scrubbed by scroll, room captions drifting over it
+   COLOUR and TYPE: night umber #12100d, warm stone #efe8dd, brass #c29a5b; Cormorant Garamond display + Manrope text
+   LAYOUT: fixed canvas; tall chapters with one caption each; plan + facts + calls to action after the film */
+:root{color-scheme:dark;--bg:#12100d;--ink:#efe8dd;--mute:rgba(239,232,221,.66);--acc:#c29a5b;--line:rgba(239,232,221,.16)}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#film{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;background:#0d0b09}
+#veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(10,8,6,.55) 0%,rgba(10,8,6,0) 28%,rgba(10,8,6,0) 62%,rgba(10,8,6,.7) 100%)}
+#dip{position:fixed;inset:0;z-index:1;pointer-events:none;background:#0b0907;opacity:0}
+.top{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:18px max(4vw,16px);font-size:14px;letter-spacing:.02em}
+.top b{font:600 20px 'Cormorant Garamond',serif;letter-spacing:.04em}
+.top a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;backdrop-filter:blur(8px);background:rgba(18,16,13,.35)}
+.top a:focus-visible,.cta a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#bar{position:fixed;left:0;top:0;height:2px;background:var(--acc);z-index:4;width:0}
+.load{position:fixed;right:max(4vw,16px);bottom:18px;z-index:3;font-size:12px;color:var(--mute)}
+</style>
+<canvas id="film" aria-label="Пролёт камеры по квартире, рендер Cycles"></canvas>
+<div id="veil"></div><div id="dip"></div><div id="bar"></div>
+<header class="top"><b>HYDE PARK · SHYMKENT</b><a href="tour.html">3D-тур</a></header>
+<div class="load" id="load">Загрузка кадров…</div>
+
+<style>
+.ch{position:relative;z-index:2}
+.cap{position:sticky;top:0;height:100vh;display:flex;align-items:flex-end;padding:0 max(5vw,18px) 11vh;pointer-events:none}
+.cap.r{justify-content:flex-end;text-align:right}
+.cap div{max-width:520px;opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.cap.on div{opacity:1;transform:none}
+.k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.cap h2{font:500 clamp(34px,5vw,58px)/1.02 'Cormorant Garamond',Georgia,serif;margin:.25em 0 .3em;text-wrap:balance}
+.cap p{margin:0;color:var(--mute);font-size:17px}
+.hero h1{font:500 clamp(46px,8vw,104px)/.95 'Cormorant Garamond',Georgia,serif;margin:.1em 0 .25em;letter-spacing:-.01em}
+.facts{display:flex;gap:28px;margin-top:18px;flex-wrap:wrap}
+.facts span{display:block;font:600 30px/1 'Cormorant Garamond',serif;color:var(--ink)}
+.facts small{font-size:12px;color:var(--mute)}
+.hint{margin-top:22px;font-size:13px;color:var(--mute)}
+</style>
+<main id="chapters">
+  <section class="ch" data-sec="0"><div class="cap hero"><div>
+    <div class="k">Жилой комплекс премиум-класса · BI Group</div>
+    <h1>Квартира у Дендропарка</h1>
+    <p>Три комнаты, 112,1 м² по официальной планировке. Каждый кадр ниже рассчитан в Cycles с физически точным светом.</p>
+    <div class="facts"><div><span>112,1 м²</span><small>общая площадь</small></div><div><span>3,3 м</span><small>потолки</small></div><div><span>2,9 м</span><small>окна</small></div></div>
+    <div class="hint">Листайте вниз</div></div></div></section>
+  <section class="ch" data-sec="1"><div class="cap r"><div><div class="k">Гостиная · 29,0 м²</div><h2>Свет, который заходит с улицы</h2><p>Окно в пол высотой 2,9 метра, угловой диван в ткани букле, стол из камня и дерева.</p></div></div></section>
+  <section class="ch" data-sec="2"><div class="cap"><div><div class="k">Вечер</div><h2>Когда загораются лампы</h2><p>День уходит, и комнату держит тёплый свет подвесов и ночников. Высота 3,3 метра не давит даже ночью.</p></div></div></section>
+  <section class="ch" data-sec="3"><div class="cap r"><div><div class="k">Кухня-столовая · 14,5 м²</div><h2>Стол на шесть персон</h2><p>Выход на застеклённый балкон, гарнитур во всю стену, два стеклянных подвеса над столом.</p></div></div></section>
+  <section class="ch" data-sec="4"><div class="cap"><div><div class="k">Спальня · 15,2 м²</div><h2>Тихая сторона квартиры</h2><p>Своя гардеробная 2,9 м², отдельный душ рядом, окно во двор.</p></div></div></section>
+  <section class="ch" data-sec="5"><div class="cap r"><div><div class="k">Детали</div><h2>Дуб ёлочкой и латунь</h2><p>Паркет из дуба, мебель из копченого ореха, плинтус в цвет стены. Материалы сняты с реальных образцов.</p></div></div></section>
+</main>
+
+<style>
+.after{position:relative;z-index:2;background:var(--bg);padding:clamp(48px,7vw,110px) max(5vw,18px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);max-width:1240px;margin:0 auto;align-items:center}
+.after h2{font:500 clamp(34px,4.6vw,56px)/1.04 'Cormorant Garamond',serif;margin:0 0 .4em}
+.after p{color:var(--mute);max-width:56ch}
+.plan{width:100%;height:auto;max-height:78vh}
+.plan .w rect{fill:var(--ink)}
+.plan .win line{stroke:var(--acc);stroke-width:5}
+.plan text.n{font:600 15px Manrope,sans-serif;fill:var(--ink)}
+.plan text.a{font:500 13px Manrope,sans-serif;fill:var(--mute)}
+.rooms{list-style:none;padding:0;margin:22px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.rooms li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0;font-size:15px}
+.rooms li b{font-weight:500;white-space:nowrap}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px}
+.cta .main{background:var(--acc);color:#16120c}
+.cta .ghost{border:1px solid var(--line);color:var(--ink)}
+.foot{max-width:1240px;margin:56px auto 0;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.cap{padding-bottom:9vh}.cap p{font-size:15px}.rooms{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="after" id="plan">
+  <div class="grid">
+    <div><svg viewBox="0 0 746 994" class="plan" role="img" aria-label="Планировка 3-комнатной квартиры 112,1 м²"><g class="w"><rect x="225.1" y="20.0" width="4.7" height="12.4"/><rect x="414.7" y="20.0" width="4.7" height="12.4"/><rect x="461.3" y="29.3" width="4.7" height="3.1"/><rect x="539.0" y="30.9" width="108.8" height="1.6"/><rect x="649.4" y="30.9" width="4.7" height="1.6"/><rect x="225.1" y="32.4" width="40.4" height="4.7"/><rect x="285.7" y="32.4" width="133.6" height="4.7"/><rect x="420.9" y="32.4" width="45.1" height="1.6"/><rect x="467.6" y="32.4" width="60.6" height="1.6"/><rect x="529.7" y="32.4" width="118.1" height="1.6"/><rect x="649.4" y="32.4" width="76.1" height="6.2"/><rect x="420.9" y="34.0" width="226.9" height="3.1"/><rect x="225.1" y="37.1" width="4.7" height="76.1"/><rect x="414.7" y="37.1" width="4.7" height="77.7"/><rect x="420.9" y="37.1" width="122.8" height="3.1"/><rect x="650.9" y="38.6" width="74.6" height="4.7"/><rect x="420.9" y="40.2" width="7.8" height="12.4"/><rect x="462.9" y="40.2" width="79.2" height="4.7"/><rect x="650.9" y="43.3" width="14.0" height="1.6"/><rect x="666.5" y="43.3" width="59.1" height="1.6"/><rect x="464.4" y="44.9" width="15.5" height="65.3"/><rect x="710.0" y="44.9" width="15.5" height="377.6"/><rect x="420.9" y="52.6" width="9.3" height="37.3"/><rect x="453.6" y="52.6" width="3.1" height="37.3"/><rect x="420.9" y="89.9" width="7.8" height="31.1"/><rect x="462.9" y="110.1" width="17.1" height="4.7"/><rect x="225.1" y="113.2" width="76.2" height="1.6"/><rect x="89.9" y="114.8" width="4.7" height="6.2"/><rect x="200.3" y="114.8" width="4.7" height="6.2"/><rect x="226.7" y="114.8" width="74.6" height="3.1"/><rect x="464.4" y="114.8" width="15.5" height="6.2"/><rect x="96.2" y="119.5" width="102.6" height="7.8"/><rect x="37.1" y="121.0" width="57.5" height="1.6"/><rect x="200.3" y="121.0" width="6.2" height="1.6"/><rect x="298.2" y="121.0" width="130.5" height="1.6"/><rect x="430.3" y="121.0" width="6.2" height="1.6"/><rect x="438.0" y="121.0" width="21.8" height="1.6"/><rect x="461.3" y="121.0" width="18.6" height="1.6"/><rect x="23.1" y="122.6" width="71.5" height="14.0"/><rect x="200.3" y="122.6" width="279.7" height="4.7"/><rect x="201.8" y="127.2" width="101.0" height="4.7"/><rect x="408.5" y="127.2" width="71.5" height="1.6"/><rect x="410.1" y="128.8" width="69.9" height="6.2"/><rect x="201.8" y="131.9" width="99.5" height="4.7"/><rect x="410.1" y="135.0" width="68.4" height="1.6"/><rect x="23.1" y="136.6" width="12.4" height="1.6"/><rect x="77.5" y="136.6" width="15.5" height="1.6"/><rect x="257.8" y="136.6" width="6.2" height="97.9"/><rect x="414.7" y="136.6" width="6.2" height="1.6"/><rect x="23.1" y="138.1" width="14.0" height="18.6"/><rect x="23.1" y="156.8" width="12.4" height="1.6"/><rect x="23.1" y="158.3" width="14.0" height="102.6"/><rect x="245.3" y="234.5" width="18.6" height="76.1"/><rect x="23.1" y="260.9" width="10.9" height="1.6"/><rect x="23.1" y="262.4" width="14.0" height="102.6"/><rect x="257.8" y="310.6" width="6.2" height="74.6"/><rect x="448.9" y="315.3" width="24.9" height="6.2"/><rect x="448.9" y="321.5" width="6.2" height="10.9"/><rect x="448.9" y="332.4" width="23.3" height="1.6"/><rect x="448.9" y="333.9" width="24.9" height="6.2"/><rect x="448.9" y="340.1" width="6.2" height="45.1"/><rect x="23.1" y="365.0" width="12.4" height="1.6"/><rect x="23.1" y="366.5" width="14.0" height="20.2"/><rect x="257.8" y="385.2" width="24.9" height="3.1"/><rect x="340.1" y="385.2" width="138.3" height="6.2"/><rect x="23.1" y="386.7" width="130.5" height="7.8"/><rect x="251.6" y="388.3" width="31.1" height="3.1"/><rect x="251.6" y="391.4" width="9.3" height="37.3"/><rect x="23.1" y="394.5" width="12.4" height="1.6"/><rect x="147.4" y="394.5" width="6.2" height="9.3"/><rect x="23.1" y="396.1" width="14.0" height="34.2"/><rect x="710.0" y="422.5" width="14.0" height="1.6"/><rect x="710.0" y="424.0" width="15.5" height="26.4"/><rect x="245.3" y="428.7" width="15.5" height="71.5"/><rect x="23.1" y="430.3" width="12.4" height="1.6"/><rect x="23.1" y="431.8" width="14.0" height="20.2"/><rect x="147.4" y="448.9" width="6.2" height="51.3"/><rect x="710.0" y="450.5" width="14.0" height="1.6"/><rect x="24.7" y="452.0" width="10.9" height="1.6"/><rect x="710.0" y="452.0" width="15.5" height="38.9"/><rect x="24.7" y="453.6" width="12.4" height="3.1"/><rect x="23.1" y="456.7" width="14.0" height="4.7"/><rect x="24.7" y="461.3" width="12.4" height="1.6"/><rect x="23.1" y="462.9" width="14.0" height="4.7"/><rect x="24.7" y="467.6" width="12.4" height="1.6"/><rect x="23.1" y="469.1" width="14.0" height="4.7"/><rect x="24.7" y="473.8" width="12.4" height="1.6"/><rect x="23.1" y="475.3" width="14.0" height="4.7"/><rect x="24.7" y="480.0" width="12.4" height="1.6"/><rect x="23.1" y="481.5" width="14.0" height="4.7"/><rect x="24.7" y="486.2" width="12.4" height="1.6"/><rect x="23.1" y="487.8" width="14.0" height="4.7"/><rect x="464.4" y="487.8" width="14.0" height="1.6"/><rect x="480.0" y="487.8" width="60.6" height="1.6"/><rect x="462.9" y="489.3" width="77.7" height="3.1"/><rect x="542.1" y="490.9" width="183.4" height="1.6"/><rect x="24.7" y="492.4" width="12.4" height="1.6"/><rect x="462.9" y="492.4" width="262.6" height="12.4"/><rect x="23.1" y="494.0" width="14.0" height="4.7"/><rect x="24.7" y="498.6" width="115.0" height="1.6"/><rect x="24.7" y="500.2" width="136.8" height="6.2"/><rect x="211.1" y="500.2" width="49.7" height="6.2"/><rect x="462.9" y="504.8" width="261.1" height="1.6"/><rect x="23.1" y="506.4" width="116.6" height="1.6"/><rect x="141.2" y="506.4" width="20.2" height="1.6"/><rect x="211.1" y="506.4" width="48.2" height="1.6"/><rect x="462.9" y="506.4" width="77.7" height="1.6"/><rect x="543.7" y="506.4" width="169.4" height="1.6"/><rect x="714.6" y="506.4" width="9.3" height="1.6"/><rect x="23.1" y="508.0" width="14.0" height="17.1"/><rect x="55.7" y="508.0" width="7.8" height="18.6"/><rect x="139.7" y="508.0" width="7.8" height="18.6"/><rect x="462.9" y="508.0" width="17.1" height="153.8"/><rect x="23.1" y="525.0" width="12.4" height="1.6"/><rect x="23.1" y="526.6" width="124.3" height="7.8"/><rect x="23.1" y="534.4" width="12.4" height="1.6"/><rect x="139.7" y="534.4" width="7.8" height="21.8"/><rect x="23.1" y="535.9" width="14.0" height="9.3"/><rect x="23.1" y="545.3" width="12.4" height="4.7"/><rect x="23.1" y="549.9" width="14.0" height="4.7"/><rect x="23.1" y="554.6" width="12.4" height="1.6"/><rect x="23.1" y="556.1" width="14.0" height="76.1"/><rect x="139.7" y="605.9" width="7.8" height="26.4"/><rect x="23.1" y="632.3" width="12.4" height="3.1"/><rect x="139.7" y="632.3" width="15.5" height="6.2"/><rect x="212.7" y="632.3" width="74.6" height="6.2"/><rect x="340.1" y="632.3" width="14.0" height="3.1"/><rect x="23.1" y="635.4" width="14.0" height="40.4"/><rect x="340.1" y="635.4" width="17.1" height="3.1"/><rect x="139.7" y="638.5" width="7.8" height="37.3"/><rect x="242.2" y="638.5" width="6.2" height="121.2"/><rect x="351.0" y="638.5" width="6.2" height="119.7"/><rect x="462.9" y="661.8" width="15.5" height="1.6"/><rect x="23.1" y="675.8" width="124.3" height="4.7"/><rect x="24.7" y="680.5" width="9.3" height="1.6"/><rect x="35.5" y="680.5" width="111.9" height="1.6"/><rect x="24.7" y="682.0" width="10.9" height="1.6"/><rect x="23.1" y="683.6" width="14.0" height="4.7"/><rect x="24.7" y="688.2" width="12.4" height="1.6"/><rect x="23.1" y="689.8" width="14.0" height="4.7"/><rect x="24.7" y="694.4" width="12.4" height="1.6"/><rect x="23.1" y="696.0" width="14.0" height="4.7"/><rect x="24.7" y="700.7" width="12.4" height="1.6"/><rect x="23.1" y="702.2" width="14.0" height="4.7"/><rect x="24.7" y="706.9" width="12.4" height="1.6"/><rect x="23.1" y="708.4" width="14.0" height="4.7"/><rect x="24.7" y="713.1" width="12.4" height="1.6"/><rect x="23.1" y="714.6" width="14.0" height="4.7"/><rect x="24.7" y="719.3" width="12.4" height="7.8"/><rect x="462.9" y="720.9" width="17.1" height="37.3"/><rect x="23.1" y="727.1" width="14.0" height="4.7"/><rect x="24.7" y="731.7" width="12.4" height="1.6"/><rect x="23.1" y="733.3" width="14.0" height="49.7"/><rect x="347.9" y="758.1" width="9.3" height="1.6"/><rect x="464.4" y="758.1" width="14.0" height="1.6"/><rect x="242.2" y="759.7" width="239.3" height="10.9"/><rect x="243.8" y="770.6" width="9.3" height="1.6"/><rect x="408.5" y="770.6" width="7.8" height="1.6"/><rect x="242.2" y="772.1" width="12.4" height="178.7"/><rect x="24.7" y="783.0" width="12.4" height="1.6"/><rect x="20.0" y="784.6" width="17.1" height="1.6"/><rect x="20.0" y="786.1" width="15.5" height="1.6"/><rect x="20.0" y="787.7" width="17.1" height="1.6"/><rect x="23.1" y="789.2" width="14.0" height="119.7"/><rect x="24.7" y="908.9" width="10.9" height="1.6"/><rect x="23.1" y="910.4" width="14.0" height="4.7"/><rect x="24.7" y="915.1" width="12.4" height="1.6"/><rect x="23.1" y="916.7" width="14.0" height="4.7"/><rect x="24.7" y="921.3" width="12.4" height="1.6"/><rect x="23.1" y="922.9" width="14.0" height="4.7"/><rect x="24.7" y="927.5" width="12.4" height="1.6"/><rect x="23.1" y="929.1" width="14.0" height="4.7"/><rect x="24.7" y="933.8" width="12.4" height="1.6"/><rect x="23.1" y="935.3" width="14.0" height="4.7"/><rect x="24.7" y="940.0" width="12.4" height="7.8"/><rect x="23.1" y="947.7" width="14.0" height="1.6"/><rect x="23.1" y="949.3" width="12.4" height="1.6"/><rect x="23.1" y="950.8" width="66.8" height="1.6"/><rect x="198.7" y="950.8" width="55.9" height="7.8"/><rect x="24.7" y="952.4" width="65.3" height="1.6"/><rect x="23.1" y="954.0" width="68.4" height="4.7"/><rect x="93.0" y="957.1" width="104.1" height="1.6"/><rect x="24.7" y="958.6" width="66.8" height="3.1"/><rect x="93.0" y="958.6" width="161.6" height="4.7"/><rect x="27.8" y="961.7" width="63.7" height="1.6"/><rect x="242.2" y="963.3" width="12.4" height="10.9"/></g><g class="win"><line x1="225" y1="26" x2="422" y2="26"/><line x1="88" y1="118" x2="208" y2="118"/><line x1="298" y1="118" x2="416" y2="118"/><line x1="537" y1="35" x2="659" y2="35"/><line x1="85" y1="957" x2="205" y2="957"/></g><g transform="translate(596,262)"><text class="n" text-anchor="middle">Гостиная</text><text class="a" y="18" text-anchor="middle">29,0 м²</text></g><g transform="translate(370,262)"><text class="n" text-anchor="middle">Кухня</text><text class="a" y="18" text-anchor="middle">14,5 м²</text></g><g transform="translate(149,262)"><text class="n" text-anchor="middle">Спальня</text><text class="a" y="18" text-anchor="middle">15,2 м²</text></g><g transform="translate(304,550)"><text class="n" text-anchor="middle">Коридор</text><text class="a" y="18" text-anchor="middle">18,2 м²</text></g><g transform="translate(137,814)"><text class="n" text-anchor="middle">Детская</text><text class="a" y="18" text-anchor="middle">16,7 м²</text></g><g transform="translate(88,604)"><text class="n" text-anchor="middle">Ванная</text><text class="a" y="18" text-anchor="middle">4,1 м²</text></g><g transform="translate(91,441)"><text class="n" text-anchor="middle">Душ</text><text class="a" y="18" text-anchor="middle">3,3 м²</text></g><g transform="translate(300,690)"><text class="n" text-anchor="middle">Гард.</text><text class="a" y="18" text-anchor="middle">3,3 м²</text></g><g transform="translate(409,690)"><text class="n" text-anchor="middle">Прихожая</text><text class="a" y="18" text-anchor="middle">3,8 м²</text></g><g transform="translate(320,68)"><text class="n" text-anchor="middle">Балкон</text><text class="a" y="18" text-anchor="middle">4,2 м²</text></g></svg></div>
+    <div>
+      <div class="k">Планировка</div>
+      <h2>112,1 м² без компромиссов</h2>
+      <p>Модель построена по официальному чертежу BI Group: стены, проёмы и площади комнат совпадают с планом. Мебель расставлена так, как предлагает застройщик.</p>
+      <ul class="rooms">
+        <li>Гостиная<b>29,01 м²</b></li><li>Коридор<b>18,23 м²</b></li>
+        <li>Детская<b>16,66 м²</b></li><li>Спальня<b>15,15 м²</b></li>
+        <li>Кухня<b>14,46 м²</b></li><li>Балкон<b>4,18 м²</b></li>
+        <li>Ванная<b>4,08 м²</b></li><li>Прихожая<b>3,79 м²</b></li>
+        <li>Душевая<b>3,27 м²</b></li><li>Гардеробные<b>6,20 м²</b></li>
+      </ul>
+      <div class="cta"><a class="main" href="tour.html">Пройтись по квартире в 3D</a><a class="ghost" href="#top" id="again">Смотреть пролёт снова</a></div>
+    </div>
+  </div>
+  <div class="foot">Визуализация: Blender и Cycles, ассеты Poly Haven (CC0). Планировка: открытые данные BI Group, ул. Толеметова, 68.</div>
+</section>
+
+<script>
+{
+const SECT=[72,72,72,60,60,60];               // frames per chapter (rendered at 12 fps of scroll)
+const PX=26;                                   // scroll pixels per frame
+const TOTAL=SECT.reduce((a,b)=>a+b,0);
+const src=i=>`cine/${String(i+1).padStart(4,'0')}.webp`;
+const cv=document.getElementById('film'),cx=cv.getContext('2d');
+const imgs=new Array(TOTAL); let loaded=0, cur=-1, want=0;
+const chs=[...document.querySelectorAll('.ch')];
+chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+innerHeight*0.6)+'px');
+function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;cur=-1;draw(want)}
+function nearest(i){for(let r=0;r<TOTAL;r++){if(imgs[i-r]&&imgs[i-r].ok)return i-r;if(imgs[i+r]&&imgs[i+r].ok)return i+r}return -1}
+function draw(i){const n=nearest(i);if(n<0||n===cur)return;cur=n;const im=imgs[n],W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight);
+  const w=im.naturalWidth*s,h=im.naturalHeight*s;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+function load(i){return new Promise(res=>{const im=new Image();im.decoding='async';im.onload=()=>{im.ok=true;imgs[i]=im;loaded++;
+  document.getElementById('load').textContent=loaded<TOTAL?`Кадры ${loaded}/${TOTAL}`:'';if(Math.abs(i-want)<3)draw(want);res()};im.onerror=()=>res();im.src=src(i)})}
+(async()=>{await load(0);draw(0);const order=[];for(let s=0,o=0;s<SECT.length;o+=SECT[s],s++){for(let k=0;k<SECT[s];k+=6)order.push(o+k)}
+  for(let i=0;i<TOTAL;i++)order.push(i);const seen=new Set();const q=order.filter(i=>!seen.has(i)&&seen.add(i));
+  let p=0;const worker=async()=>{while(p<q.length){const i=q[p++];if(!imgs[i])await load(i)}};await Promise.all([worker(),worker(),worker(),worker()])})();
+const dip=document.getElementById('dip'),bar=document.getElementById('bar');
+function onScroll(){const y=scrollY;let acc=0,frame=TOTAL-1,d=1,base=0;
+  for(let s=0;s<chs.length;s++){const top=chs[s].offsetTop,h=SECT[s]*PX;const t=(y-top)/h;
+    if(y<top+chs[s].offsetHeight){const tt=Math.min(1,Math.max(0,t));frame=base+Math.round(tt*(SECT[s]-1));
+      const bot=Math.abs(top+chs[s].offsetHeight-y),edge=s===0?bot:Math.min(Math.abs(y-top),bot);d=Math.max(0,1-edge/(innerHeight*0.18));break}
+    base+=SECT[s]}
+  dip.style.opacity=(d*0.92).toFixed(3);want=frame;draw(frame);
+  bar.style.width=(Math.min(1,y/(document.getElementById('plan').offsetTop||1))*100)+'%';
+  chs.forEach(c=>{const r=c.getBoundingClientRect();c.querySelector('.cap').classList.toggle('on',r.top<innerHeight*0.55&&r.bottom>innerHeight*0.6)})}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+innerHeight*0.6)+'px');size();onScroll()});
+document.getElementById('again').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
+size();onScroll();
+}
+</script>
+</body>
+</html>
