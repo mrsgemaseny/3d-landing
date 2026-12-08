@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet luxury, a developer's private showroom film
-   IDEA: the page is a camera dolly — scrolling moves the lens through the real rendered apartment
-   PICTURE: full-bleed Cycles frame sequence, scrubbed by scroll, room captions drifting over it
+   IDEA: a showroom drone — pick a room and the camera flies there through the real rendered apartment
+   PICTURE: full-bleed Cycles frame sequence played as eased flights between rooms, captions land with the camera
    COLOUR and TYPE: night umber #12100d, warm stone #efe8dd, brass #c29a5b; Cormorant Garamond display + Manrope text
    LAYOUT: fixed canvas; tall chapters with one caption each; plan + facts + calls to action after the film */
 :root{color-scheme:dark;--bg:#12100d;--ink:#efe8dd;--mute:rgba(239,232,221,.66);--acc:#c29a5b;--line:rgba(239,232,221,.16)}
@@ -33,36 +33,49 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system
 .load{position:fixed;right:max(4vw,16px);bottom:18px;z-index:3;font-size:12px;color:var(--mute)}
 </style>
 <canvas id="film" aria-label="Пролёт камеры по квартире, рендер Cycles"></canvas>
-<div id="veil"></div><div id="dip"></div><div id="bar"></div>
+<div id="veil"></div>
 <header class="top"><b>HYDE PARK · SHYMKENT</b><a href="tour.html">3D-тур</a></header>
 <div class="load" id="load">Загрузка кадров…</div>
 
 <style>
-.ch{position:relative;z-index:2}
-.cap{position:sticky;top:0;height:100vh;display:flex;align-items:flex-end;padding:0 max(5vw,18px) 11vh;pointer-events:none}
+/* STAGE: click a room, the camera flies there (time-based playback of the Cycles frames, eased, no blending) */
+#stage{position:relative;z-index:2;height:100vh;height:100svh;overflow:hidden}
+.cap{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:calc(11vh + 64px);pointer-events:none;display:flex}
 .cap.r{justify-content:flex-end;text-align:right}
-.cap div{max-width:520px;opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
-.cap.on div{opacity:1;transform:none}
+.cap>div{max-width:540px;opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.cap.on>div{opacity:1;transform:none}
 .k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
-.cap h2{font:500 clamp(34px,5vw,58px)/1.02 'Cormorant Garamond',Georgia,serif;margin:.25em 0 .3em;text-wrap:balance}
+.cap h2{font:500 clamp(38px,5.4vw,66px)/1.0 'Cormorant Garamond',Georgia,serif;margin:.22em 0 .3em;text-wrap:balance}
 .cap p{margin:0;color:var(--mute);font-size:17px}
 .hero h1{font:500 clamp(46px,8vw,104px)/.95 'Cormorant Garamond',Georgia,serif;margin:.1em 0 .25em;letter-spacing:-.01em}
 .facts{display:flex;gap:28px;margin-top:18px;flex-wrap:wrap}
 .facts span{display:block;font:600 30px/1 'Cormorant Garamond',serif;color:var(--ink)}
 .facts small{font-size:12px;color:var(--mute)}
-.hint{margin-top:22px;font-size:13px;color:var(--mute)}
+.nav{position:absolute;left:50%;bottom:max(4vh,22px);transform:translateX(-50%);display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:999px;background:rgba(18,16,13,.42);backdrop-filter:blur(10px);z-index:3}
+.nav button{all:unset;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;font:500 14px Manrope,sans-serif;color:var(--mute);display:inline-flex;align-items:center;transition:background .3s,color .3s}
+.nav button:hover{color:var(--ink)}
+.nav button[aria-current=true]{background:var(--ink);color:#16120c}
+.nav button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.down{all:unset;position:absolute;right:max(4vw,16px);bottom:max(4vh,22px);z-index:3;cursor:pointer;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mute);display:inline-flex;align-items:center;background:rgba(18,16,13,.35)}
+.down:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:820px){.nav button{padding:0 12px;font-size:13px}.down{display:none}.cap{bottom:calc(9vh + 64px)}.cap p{font-size:15px}}
 </style>
-<main id="chapters">
-  <section class="ch" data-sec="0"><div class="cap hero"><div>
+<section id="stage" aria-label="Пролёт по квартире">
+  <div class="cap hero" data-stop="0"><div>
     <div class="k">Жилой комплекс премиум-класса · BI Group</div>
     <h1>Квартира у Дендропарка</h1>
-    <p>Три комнаты, 112,1 м² по официальной планировке. Каждый кадр ниже рассчитан в Cycles с физически точным светом.</p>
+    <p>Три комнаты, 112,1 м² по официальной планировке. Выберите комнату, и камера пролетит туда сама.</p>
     <div class="facts"><div><span>112,1 м²</span><small>общая площадь</small></div><div><span>3,3 м</span><small>потолки</small></div><div><span>2,9 м</span><small>окна</small></div></div>
-    <div class="hint">Листайте вниз</div></div></div></section>
-  <section class="ch" data-sec="1"><div class="cap r"><div><div class="k">Гостиная · 29,0 м²</div><h2>Свет, который заходит с улицы</h2><p>Окно в пол высотой 2,9 метра, угловой диван в ткани букле, стол из камня и дерева.</p></div></div></section>
-  <section class="ch" data-sec="2"><div class="cap"><div><div class="k">Кухня-столовая · 14,5 м²</div><h2>Стол на шесть персон</h2><p>Выход на застеклённый балкон, гарнитур во всю стену, два стеклянных подвеса над столом.</p></div></div></section>
-  <section class="ch" data-sec="3"><div class="cap r"><div><div class="k">Спальня · 15,2 м²</div><h2>Тихая сторона квартиры</h2><p>Своя гардеробная 2,9 м², отдельный душ рядом, окно во двор.</p></div></div></section>
-</main>
+  </div></div>
+  <div class="cap r" data-stop="1"><div><div class="k">Гостиная · 29,0 м²</div><h2>Свет, который заходит с улицы</h2><p>Окно в пол высотой 2,9 метра, угловой диван в ткани букле, стол из камня и дерева.</p></div></div>
+  <div class="cap" data-stop="2"><div><div class="k">Кухня-столовая · 14,5 м²</div><h2>Стол на шесть персон</h2><p>Выход на застеклённый балкон, гарнитур во всю стену, два стеклянных подвеса над столом.</p></div></div>
+  <div class="cap r" data-stop="3"><div><div class="k">Спальня · 15,2 м²</div><h2>Тихая сторона квартиры</h2><p>Своя гардеробная 2,9 м², отдельный душ рядом, окно во двор.</p></div></div>
+  <nav class="nav" aria-label="Комнаты">
+    <button data-go="0">Обзор</button><button data-go="1">Гостиная</button><button data-go="2">Кухня</button><button data-go="3">Спальня</button>
+  </nav>
+  <button class="down" id="toPlan">Планировка ↓</button>
+</section>
 
 <style>
 .after{position:relative;z-index:2;background:var(--bg);padding:clamp(48px,7vw,110px) max(5vw,18px)}
@@ -106,43 +119,61 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system
 
 <script>
 {
-const SECT=[131,145,102,102];                  // one continuous drone flight, split into captioned chapters
-const PX=24;                                   // scroll pixels per frame
-const TOTAL=SECT.reduce((a,b)=>a+b,0);
+const TOTAL=480;
+const STOPS=[0,171,355,479];                  // frame where the camera settles in each room (slowest point of the drone path)
+const FPS=30;                                  // average playback speed of a flight
 const src=i=>`drone/${String(i+1).padStart(4,'0')}.webp`;
 const cv=document.getElementById('film'),cx=cv.getContext('2d');
-const imgs=new Array(TOTAL); let loaded=0, cur=-1, want=0;
-const chs=[...document.querySelectorAll('.ch')];
-const sizeCh=()=>chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+(i===chs.length-1?innerHeight:0))+'px');sizeCh();
-function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;last=-1}
-const ok=i=>i>=0&&i<TOTAL&&imgs[i]&&imgs[i].ok;
-function nearest(i){i=Math.round(i);for(let r=0;r<TOTAL;r++){if(ok(i-r))return i-r;if(ok(i+r))return i+r}return -1}
-function blit(im,alpha){const W=cv.width,H=cv.height,iw=im.width,ih=im.height,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
-  cx.globalAlpha=alpha;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);cx.globalAlpha=1}
-let pos=0,target=0,last=-1,prevT=performance.now();
-function render(p){const i=Math.floor(p),f=p-i;
-  if(ok(i)&&ok(i+1)){blit(imgs[i].bmp||imgs[i],1);if(f>0.02)blit(imgs[i+1].bmp||imgs[i+1],f)}   // crossfade: no visible steps
-  else{const n=nearest(p);if(n>=0)blit(imgs[n].bmp||imgs[n],1)}}
-function tick(t){const dt=Math.min(0.05,(t-prevT)/1000);prevT=t;
-  const d=target-pos;pos+=Math.abs(d)<0.002?d:d*(1-Math.exp(-dt*9));          // inertia: playhead glides after the wheel
-  const key=Math.round(pos*100);if(key!==last){last=key;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';render(pos)}
-  requestAnimationFrame(tick)}
-requestAnimationFrame(tick);
+const imgs=new Array(TOTAL);let loaded=0;
+const caps=[...document.querySelectorAll('.cap')],btns=[...document.querySelectorAll('.nav button')];
+const ok=i=>imgs[i]&&imgs[i].ok;
+let frame=0,shown=-1,stop=0,anim=null;
+
+function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;shown=-1;paint()}
+function paint(){let i=Math.round(frame);if(!ok(i)){let r=1;while(r<TOTAL&&!ok(i-r)&&!ok(i+r))r++;i=ok(i-r)?i-r:i+r}
+  if(!ok(i)||i===shown)return;shown=i;const im=imgs[i].bmp||imgs[i],W=cv.width,H=cv.height,s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;
+  cx.imageSmoothingQuality='high';cx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   // slow start, glide, soft landing
+function setStop(k,show){stop=k;btns.forEach((b,i)=>b.setAttribute('aria-current',i===k));caps.forEach((c,i)=>c.classList.toggle('on',show&&i===k))}
+function rangeReady(a,b){for(let i=Math.min(a,b);i<=Math.max(a,b);i++)if(!ok(i))return false;return true}
+async function go(k){
+  if(k<0||k>=STOPS.length||k===stop&&!anim)return;
+  const from=frame,to=STOPS[k];setStop(k,false);
+  if(!rangeReady(Math.round(from),to)){load_hint(true);await new Promise(r=>{const t=setInterval(()=>{if(rangeReady(Math.round(from),to)){clearInterval(t);r()}},120)});load_hint(false)}
+  const dur=Math.min(7,Math.max(1.6,Math.abs(to-from)/FPS))*1000,t0=performance.now();
+  const id={};anim=id;
+  (function step(t){if(anim!==id)return;const p=Math.min(1,(t-t0)/dur);frame=from+(to-from)*ease(p);paint();
+    if(p<1)requestAnimationFrame(step);else{anim=null;setStop(k,true)}})(t0);
+}
+const lh=document.getElementById('load');function load_hint(on){if(on)lh.textContent='Загружаю кадры для пролёта…'}
+
 function load(i){return new Promise(res=>{const im=new Image();im.decoding='async';
-  im.onload=async()=>{try{im.bmp=await createImageBitmap(im)}catch(e){} im.ok=true;imgs[i]=im;loaded++;        // pre-decoded bitmap, no decode stutter while scrolling
-    document.getElementById('load').textContent=loaded<TOTAL?`Кадры ${loaded}/${TOTAL}`:'';last=-1;res()};
-  im.onerror=()=>res();im.src=src(i)})}
-(async()=>{await load(0);const order=[];for(let s=0,o=0;s<SECT.length;o+=SECT[s],s++){for(let k=0;k<SECT[s];k+=6)order.push(o+k)}
-  for(let i=0;i<TOTAL;i++)order.push(i);const seen=new Set();const q=order.filter(i=>!seen.has(i)&&seen.add(i));
-  let p=0;const worker=async()=>{while(p<q.length){const i=q[p++];if(!imgs[i])await load(i)}};await Promise.all([worker(),worker(),worker(),worker()])})();
-const bar=document.getElementById('bar');
-function onScroll(){const y=scrollY,top0=chs[0].offsetTop;
-  target=Math.min(TOTAL-1,Math.max(0,(y-top0)/PX));const frame=Math.round(target);
-  bar.style.width=(Math.min(1,y/(document.getElementById('plan').offsetTop||1))*100)+'%';
-  let base=0;chs.forEach((c,i)=>{const on=frame>=base+4&&frame<base+SECT[i]-6;c.querySelector('.cap').classList.toggle('on',i===0?frame<SECT[0]-10:on);base+=SECT[i]})}
-addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{const sizeCh=()=>chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+(i===chs.length-1?innerHeight:0))+'px');sizeCh();size();onScroll()});
-document.getElementById('again').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
-size();onScroll();pos=target;
+  im.onload=async()=>{try{im.bmp=await createImageBitmap(im)}catch(e){} im.ok=true;imgs[i]=im;loaded++;
+    lh.textContent=loaded<TOTAL?`Кадры ${loaded}/${TOTAL}`:'';if(i===0)paint();res()};im.onerror=()=>res();im.src=src(i)})}
+(async()=>{await load(0);paint();let p=1;const q=[];for(let i=1;i<TOTAL;i++)q.push(i);   // in path order: the first flight is ready first
+  const worker=async()=>{while(p-1<q.length){const i=q[p++-1];if(!imgs[i])await load(i)}};await Promise.all([worker(),worker(),worker(),worker(),worker()])})();
+
+btns.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+const stage=document.getElementById('stage'),plan=document.getElementById('plan');
+document.getElementById('toPlan').addEventListener('click',()=>plan.scrollIntoView({behavior:'smooth'}));
+// one gesture = one flight: a wheel notch or a trackpad swipe moves to the next/previous room
+let gestureLock=0,acc=0;
+addEventListener('wheel',e=>{
+  if(scrollY>stage.offsetHeight*0.5)return;                       // below the film: normal page scrolling
+  const dy=e.deltaMode===1?e.deltaY*40:e.deltaY;
+  if(dy>0&&stop===STOPS.length-1&&!anim)return;                   // last room: let the page scroll on to the plan
+  e.preventDefault();
+  const now=performance.now();if(anim||now<gestureLock){acc=0;return}
+  acc+=dy;if(Math.abs(acc)<35)return;
+  go(stop+(acc>0?1:-1));acc=0;gestureLock=now+700;
+},{passive:false});
+let ty=null;stage.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(ty===null||anim)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>50)go(stop+(d>0?1:-1))},{passive:true});
+addEventListener('keydown',e=>{if(scrollY>stage.offsetHeight*0.5)return;if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();go(stop+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(stop-1)}});
+document.getElementById('again').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'});setTimeout(()=>go(0),500)});
+addEventListener('resize',size);
+size();setStop(0,true);
 }
 </script>
 </body>
