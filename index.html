@@ -60,10 +60,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system
     <div class="facts"><div><span>112,1 м²</span><small>общая площадь</small></div><div><span>3,3 м</span><small>потолки</small></div><div><span>2,9 м</span><small>окна</small></div></div>
     <div class="hint">Листайте вниз</div></div></div></section>
   <section class="ch" data-sec="1"><div class="cap r"><div><div class="k">Гостиная · 29,0 м²</div><h2>Свет, который заходит с улицы</h2><p>Окно в пол высотой 2,9 метра, угловой диван в ткани букле, стол из камня и дерева.</p></div></div></section>
-  <section class="ch" data-sec="2"><div class="cap"><div><div class="k">Вечер</div><h2>Когда загораются лампы</h2><p>День уходит, и комнату держит тёплый свет подвесов и ночников. Высота 3,3 метра не давит даже ночью.</p></div></div></section>
-  <section class="ch" data-sec="3"><div class="cap r"><div><div class="k">Кухня-столовая · 14,5 м²</div><h2>Стол на шесть персон</h2><p>Выход на застеклённый балкон, гарнитур во всю стену, два стеклянных подвеса над столом.</p></div></div></section>
-  <section class="ch" data-sec="4"><div class="cap"><div><div class="k">Спальня · 15,2 м²</div><h2>Тихая сторона квартиры</h2><p>Своя гардеробная 2,9 м², отдельный душ рядом, окно во двор.</p></div></div></section>
-  <section class="ch" data-sec="5"><div class="cap r"><div><div class="k">Детали</div><h2>Дуб ёлочкой и латунь</h2><p>Паркет из дуба, мебель из копченого ореха, плинтус в цвет стены. Материалы сняты с реальных образцов.</p></div></div></section>
+  <section class="ch" data-sec="2"><div class="cap"><div><div class="k">Кухня-столовая · 14,5 м²</div><h2>Стол на шесть персон</h2><p>Выход на застеклённый балкон, гарнитур во всю стену, два стеклянных подвеса над столом.</p></div></div></section>
+  <section class="ch" data-sec="3"><div class="cap r"><div><div class="k">Спальня · 15,2 м²</div><h2>Тихая сторона квартиры</h2><p>Своя гардеробная 2,9 м², отдельный душ рядом, окно во двор.</p></div></div></section>
 </main>
 
 <style>
@@ -108,14 +106,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system
 
 <script>
 {
-const SECT=[72,72,72,60,60,60];               // frames per chapter (rendered at 12 fps of scroll)
-const PX=26;                                   // scroll pixels per frame
+const SECT=[131,145,102,102];                  // one continuous drone flight, split into captioned chapters
+const PX=24;                                   // scroll pixels per frame
 const TOTAL=SECT.reduce((a,b)=>a+b,0);
-const src=i=>`cine/${String(i+1).padStart(4,'0')}.webp`;
+const src=i=>`drone/${String(i+1).padStart(4,'0')}.webp`;
 const cv=document.getElementById('film'),cx=cv.getContext('2d');
 const imgs=new Array(TOTAL); let loaded=0, cur=-1, want=0;
 const chs=[...document.querySelectorAll('.ch')];
-chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+innerHeight*0.6)+'px');
+const sizeCh=()=>chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+(i===chs.length-1?innerHeight:0))+'px');sizeCh();
 function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;cur=-1;draw(want)}
 function nearest(i){for(let r=0;r<TOTAL;r++){if(imgs[i-r]&&imgs[i-r].ok)return i-r;if(imgs[i+r]&&imgs[i+r].ok)return i+r}return -1}
 function draw(i){const n=nearest(i);if(n<0||n===cur)return;cur=n;const im=imgs[n],W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight);
@@ -125,16 +123,13 @@ function load(i){return new Promise(res=>{const im=new Image();im.decoding='asyn
 (async()=>{await load(0);draw(0);const order=[];for(let s=0,o=0;s<SECT.length;o+=SECT[s],s++){for(let k=0;k<SECT[s];k+=6)order.push(o+k)}
   for(let i=0;i<TOTAL;i++)order.push(i);const seen=new Set();const q=order.filter(i=>!seen.has(i)&&seen.add(i));
   let p=0;const worker=async()=>{while(p<q.length){const i=q[p++];if(!imgs[i])await load(i)}};await Promise.all([worker(),worker(),worker(),worker()])})();
-const dip=document.getElementById('dip'),bar=document.getElementById('bar');
-function onScroll(){const y=scrollY;let acc=0,frame=TOTAL-1,d=1,base=0;
-  for(let s=0;s<chs.length;s++){const top=chs[s].offsetTop,h=SECT[s]*PX;const t=(y-top)/h;
-    if(y<top+chs[s].offsetHeight){const tt=Math.min(1,Math.max(0,t));frame=base+Math.round(tt*(SECT[s]-1));
-      const bot=Math.abs(top+chs[s].offsetHeight-y),edge=s===0?bot:Math.min(Math.abs(y-top),bot);d=Math.max(0,1-edge/(innerHeight*0.18));break}
-    base+=SECT[s]}
-  dip.style.opacity=(d*0.92).toFixed(3);want=frame;draw(frame);
+const bar=document.getElementById('bar');
+function onScroll(){const y=scrollY,top0=chs[0].offsetTop;
+  const frame=Math.min(TOTAL-1,Math.max(0,Math.round((y-top0)/PX)));
+  want=frame;draw(frame);
   bar.style.width=(Math.min(1,y/(document.getElementById('plan').offsetTop||1))*100)+'%';
-  chs.forEach(c=>{const r=c.getBoundingClientRect();c.querySelector('.cap').classList.toggle('on',r.top<innerHeight*0.55&&r.bottom>innerHeight*0.6)})}
-addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+innerHeight*0.6)+'px');size();onScroll()});
+  let base=0;chs.forEach((c,i)=>{const on=frame>=base+4&&frame<base+SECT[i]-6;c.querySelector('.cap').classList.toggle('on',i===0?frame<SECT[0]-10:on);base+=SECT[i]})}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{const sizeCh=()=>chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+(i===chs.length-1?innerHeight:0))+'px');sizeCh();size();onScroll()});
 document.getElementById('again').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
 size();onScroll();
 }
