@@ -145,7 +145,14 @@ function tileTex(){const N=512,c=document.createElement('canvas');c.width=c.heig
   x.strokeStyle='#b9b0a4';x.lineWidth=3;for(let i=0;i<=2;i++){x.beginPath();x.moveTo(i*N/2,0);x.lineTo(i*N/2,N);x.moveTo(0,i*N/2);x.lineTo(N,i*N/2);x.stroke()}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
 
-new GLTFLoader().load('apartment.json',g=>{
+const blobCache=new Map();
+function dataToBlobURL(u){if(blobCache.has(u))return blobCache.get(u);
+  const c=u.indexOf(','),meta=u.slice(5,c),b64=/;base64/.test(meta),mime=meta.split(';')[0]||'application/octet-stream';
+  const raw=b64?atob(u.slice(c+1)):decodeURIComponent(u.slice(c+1));const a=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([a],{type:mime}));blobCache.set(u,url);return url}
+const gltfManager=new THREE.LoadingManager();
+gltfManager.setURLModifier(u=>u.startsWith('data:')?dataToBlobURL(u):u);
+new GLTFLoader(gltfManager).load('apartment.json',g=>{
   model=g.scene; scene.add(model);
   model.traverse(o=>{
     if(!o.isMesh) return;
@@ -166,7 +173,7 @@ new GLTFLoader().load('apartment.json',g=>{
   const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),700);
 },e=>{const t=e.total||22000000; document.getElementById('lb').style.width=Math.min(100,e.loaded/t*100)+'%';
   document.getElementById('lt').textContent='Загрузка модели… '+(e.loaded/1048576).toFixed(1)+' МБ'},
- err=>{document.getElementById('lt').textContent='Не удалось загрузить модель'});
+ err=>{console.error(err);document.getElementById('lt').textContent='Не удалось загрузить модель'});
 
 // rooms UI
 const nav=document.getElementById('rooms');

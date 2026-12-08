@@ -114,24 +114,35 @@ const cv=document.getElementById('film'),cx=cv.getContext('2d');
 const imgs=new Array(TOTAL); let loaded=0, cur=-1, want=0;
 const chs=[...document.querySelectorAll('.ch')];
 const sizeCh=()=>chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+(i===chs.length-1?innerHeight:0))+'px');sizeCh();
-function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;cur=-1;draw(want)}
-function nearest(i){for(let r=0;r<TOTAL;r++){if(imgs[i-r]&&imgs[i-r].ok)return i-r;if(imgs[i+r]&&imgs[i+r].ok)return i+r}return -1}
-function draw(i){const n=nearest(i);if(n<0||n===cur)return;cur=n;const im=imgs[n],W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight);
-  const w=im.naturalWidth*s,h=im.naturalHeight*s;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";cx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
-function load(i){return new Promise(res=>{const im=new Image();im.decoding='async';im.onload=()=>{im.ok=true;imgs[i]=im;loaded++;
-  document.getElementById('load').textContent=loaded<TOTAL?`Кадры ${loaded}/${TOTAL}`:'';if(Math.abs(i-want)<3)draw(want);res()};im.onerror=()=>res();im.src=src(i)})}
-(async()=>{await load(0);draw(0);const order=[];for(let s=0,o=0;s<SECT.length;o+=SECT[s],s++){for(let k=0;k<SECT[s];k+=6)order.push(o+k)}
+function size(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;last=-1}
+const ok=i=>i>=0&&i<TOTAL&&imgs[i]&&imgs[i].ok;
+function nearest(i){i=Math.round(i);for(let r=0;r<TOTAL;r++){if(ok(i-r))return i-r;if(ok(i+r))return i+r}return -1}
+function blit(im,alpha){const W=cv.width,H=cv.height,iw=im.width,ih=im.height,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;
+  cx.globalAlpha=alpha;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);cx.globalAlpha=1}
+let pos=0,target=0,last=-1,prevT=performance.now();
+function render(p){const i=Math.floor(p),f=p-i;
+  if(ok(i)&&ok(i+1)){blit(imgs[i].bmp||imgs[i],1);if(f>0.02)blit(imgs[i+1].bmp||imgs[i+1],f)}   // crossfade: no visible steps
+  else{const n=nearest(p);if(n>=0)blit(imgs[n].bmp||imgs[n],1)}}
+function tick(t){const dt=Math.min(0.05,(t-prevT)/1000);prevT=t;
+  const d=target-pos;pos+=Math.abs(d)<0.002?d:d*(1-Math.exp(-dt*9));          // inertia: playhead glides after the wheel
+  const key=Math.round(pos*100);if(key!==last){last=key;cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';render(pos)}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+function load(i){return new Promise(res=>{const im=new Image();im.decoding='async';
+  im.onload=async()=>{try{im.bmp=await createImageBitmap(im)}catch(e){} im.ok=true;imgs[i]=im;loaded++;        // pre-decoded bitmap, no decode stutter while scrolling
+    document.getElementById('load').textContent=loaded<TOTAL?`Кадры ${loaded}/${TOTAL}`:'';last=-1;res()};
+  im.onerror=()=>res();im.src=src(i)})}
+(async()=>{await load(0);const order=[];for(let s=0,o=0;s<SECT.length;o+=SECT[s],s++){for(let k=0;k<SECT[s];k+=6)order.push(o+k)}
   for(let i=0;i<TOTAL;i++)order.push(i);const seen=new Set();const q=order.filter(i=>!seen.has(i)&&seen.add(i));
   let p=0;const worker=async()=>{while(p<q.length){const i=q[p++];if(!imgs[i])await load(i)}};await Promise.all([worker(),worker(),worker(),worker()])})();
 const bar=document.getElementById('bar');
 function onScroll(){const y=scrollY,top0=chs[0].offsetTop;
-  const frame=Math.min(TOTAL-1,Math.max(0,Math.round((y-top0)/PX)));
-  want=frame;draw(frame);
+  target=Math.min(TOTAL-1,Math.max(0,(y-top0)/PX));const frame=Math.round(target);
   bar.style.width=(Math.min(1,y/(document.getElementById('plan').offsetTop||1))*100)+'%';
   let base=0;chs.forEach((c,i)=>{const on=frame>=base+4&&frame<base+SECT[i]-6;c.querySelector('.cap').classList.toggle('on',i===0?frame<SECT[0]-10:on);base+=SECT[i]})}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{const sizeCh=()=>chs.forEach((c,i)=>c.style.height=(SECT[i]*PX+(i===chs.length-1?innerHeight:0))+'px');sizeCh();size();onScroll()});
 document.getElementById('again').addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
-size();onScroll();
+size();onScroll();pos=target;
 }
 </script>
 </body>
