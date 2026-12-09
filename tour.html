@@ -173,7 +173,7 @@ new GLTFLoader(gltfManager).load('apartment.json',g=>{
     o.castShadow=!/Glass|Curtain sheer|lamp_01_glass|ceiling_globe/.test(mn); o.receiveShadow=true;
     if(/^Floor/.test(n)) floors.push(o);
     if(n==='Ceiling') ceiling=o;
-    if(/Glass|Curtain sheer/.test(mn)){if('transmission' in m){m.transmission=0;m.thickness=0}m.transparent=true;m.opacity=/Glass/.test(mn)?0.12:0.45;m.depthWrite=false}
+    if(/Glass|Curtain sheer/.test(mn)){if('transmission' in m){m.transmission=0;m.thickness=0}m.transparent=true;m.opacity=/Glass/.test(mn)?0.06:0.45;m.depthWrite=false}
     else if(!/^Floor|Ceiling|Skirting/.test(n)) solids.push(o);
     if(/Opal glow|ceiling_globe/.test(mn)){m.emissive=new THREE.Color(0xffd6a0);m.emissiveIntensity=1.6}
     if(/lamp_01_glass/.test(mn)){m.transparent=true;m.opacity=0.35;m.depthWrite=false}
