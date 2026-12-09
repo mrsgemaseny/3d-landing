@@ -179,6 +179,7 @@ new GLTFLoader(gltfManager).load('apartment.json',g=>{
     if(mn==='WEB_floor_tiles_04') worldUV(o,1.2,tileTex());
     if(mn==='WEB_beige_wall_001'){m.roughness=0.9}
   });
+  buildColliders();
   R.shadowMap.autoUpdate=false; R.shadowMap.needsUpdate=true; dirty=true;
   goRoom(0,true);
   const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),700);
@@ -249,7 +250,13 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 cv.tabIndex=0; cv.style.outline='none'; cv.addEventListener('pointerdown',()=>{cv.focus({preventScroll:true})});
 
 function blocked(from,dir,dist){ray.set(new THREE.Vector3(from.x,0.9,from.z),dir);ray.far=dist+0.3;
-  return ray.intersectObjects(solids,false).length>0}
+  // walls: exact raycast against their few hundred triangles; everything else: precomputed boxes (no per-frame mesh raycast)
+  if(ray.intersectObjects(wallMeshes,false).length) return true;
+  for(const bx of solidBoxes) if(ray.ray.intersectBox(bx,_hit)&&_hit.distanceTo(ray.ray.origin)<ray.far) return true;
+  return false}
+let wallMeshes=[], solidBoxes=[]; const _hit=new THREE.Vector3();
+function buildColliders(){wallMeshes=solids.filter(o=>/Wall|DoorHeader/.test(o.name));
+  solidBoxes=solids.filter(o=>!wallMeshes.includes(o)).map(o=>new THREE.Box3().setFromObject(o)).filter(b=>b.max.y>0.35&&b.min.y<1.5)}
 const plan=document.getElementById('me');
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),0.05);
