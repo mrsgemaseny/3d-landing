@@ -129,7 +129,7 @@ ao.updateGtaoMaterial({radius:0.55,distanceExponent:1.4,thickness:1.2,scale:1.25
 ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});
 ao.blendIntensity=1.0; composer.addPass(ao);
 const aoSize=ao.setSize.bind(ao); ao.setSize=(w,h)=>aoSize(Math.ceil(w/2),Math.ceil(h/2));
-let dirty=true; const lastM=new Float32Array(16);
+let dirty=true, lastMove=0, aoDone=false; const lastM=new Float32Array(16);
 composer.addPass(new OutputPass());
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);composer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
 addEventListener('resize',resize); resize();
@@ -164,6 +164,8 @@ const gltfManager=new THREE.LoadingManager();
 gltfManager.setURLModifier(u=>u.startsWith('data:')?dataToBlobURL(u):u);
 new GLTFLoader(gltfManager).load('apartment.json',g=>{
   model=g.scene; scene.add(model);
+  const decor=[]; model.traverse(o=>{if(/potted_plant|ceramic_vase|decorative_book|magazine_01|book_hardcover|book_softcover/.test(o.name))decor.push(o)});
+  decor.forEach(o=>o.parent&&o.parent.remove(o));
   model.traverse(o=>{
     if(!o.isMesh) return;
     const n=o.name, m=o.material, mn=(m&&m.name)||'';
@@ -171,7 +173,7 @@ new GLTFLoader(gltfManager).load('apartment.json',g=>{
     o.castShadow=!/Glass|Curtain sheer|lamp_01_glass|ceiling_globe/.test(mn); o.receiveShadow=true;
     if(/^Floor/.test(n)) floors.push(o);
     if(n==='Ceiling') ceiling=o;
-    if(/Glass|Curtain sheer/.test(mn)){m.transparent=true;m.opacity=/Glass/.test(mn)?0.12:0.45;m.depthWrite=false}
+    if(/Glass|Curtain sheer/.test(mn)){if('transmission' in m){m.transmission=0;m.thickness=0}m.transparent=true;m.opacity=/Glass/.test(mn)?0.12:0.45;m.depthWrite=false}
     else if(!/^Floor|Ceiling|Skirting/.test(n)) solids.push(o);
     if(/Opal glow|ceiling_globe/.test(mn)){m.emissive=new THREE.Color(0xffd6a0);m.emissiveIntensity=1.6}
     if(/lamp_01_glass/.test(mn)){m.transparent=true;m.opacity=0.35;m.depthWrite=false}
@@ -271,7 +273,9 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   const bx=cam.position.x, by=-cam.position.z; plan.setAttribute('cx',(bx/S+243.5)/4.9); plan.setAttribute('cy',(-by/S+314)/4.9);
   cam.updateMatrixWorld(); const e=cam.matrixWorld.elements; let moved=false;
   for(let i=0;i<16;i++){if(Math.abs(e[i]-lastM[i])>1e-6){moved=true;lastM[i]=e[i]}}
-  if(moved||dirty){composer.render();dirty=false}}
+  const now=performance.now();
+  if(moved){lastMove=now;aoDone=false;ao.enabled=false;composer.render();dirty=false}
+  else if(dirty||(!aoDone&&now-lastMove>180)){ao.enabled=true;composer.render();aoDone=true;dirty=false}}
 frame();
 // mini plan: rooms as rectangles in plan px (/9.8 => svg units)
 const RECTS=[[625,30,925,625],[345,165,625,493],[55,165,345,493],[195,493,625,810],[55,870,320,1220],[55,640,190,865],[55,495,200,635],[463,810,605,970],[300,20,545,140]];
