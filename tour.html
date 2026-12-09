@@ -174,7 +174,7 @@ new GLTFLoader(gltfManager).load('apartment.json',g=>{
   R.shadowMap.autoUpdate=false; R.shadowMap.needsUpdate=true; dirty=true;
   goRoom(0,true);
   const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),700);
-},e=>{const t=e.total||22000000; document.getElementById('lb').style.width=Math.min(100,e.loaded/t*100)+'%';
+},e=>{const t=e.total||5700000; document.getElementById('lb').style.width=Math.min(100,e.loaded/t*100)+'%';
   document.getElementById('lt').textContent='Загрузка модели… '+(e.loaded/1048576).toFixed(1)+' МБ'},
  err=>{console.error(err);document.getElementById('lt').textContent='Не удалось загрузить модель'});
 

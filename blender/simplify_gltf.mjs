@@ -1,5 +1,5 @@
 // Lighten the tour model: share identical meshes, weld, then simplify only the heavy ones.
-import { NodeIO, Document } from '@gltf-transform/core';
+import { NodeIO, Document, Format } from '@gltf-transform/core';
 import { dedup, weld, simplify, prune } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -19,9 +19,11 @@ await MeshoptSimplifier.ready;
 await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: 0.2, error: 0.0015, lockBorder: true }));
 console.log('after', tris());
 await doc.transform(prune());
-const out = await io.writeJSON(doc);
+// GLB layout: one buffer, images stored as bufferViews (one data: URI in the file, like the original export)
+const out = await io.writeJSON(doc, { format: Format.GLB });
 // re-embed as data URIs (the tour loads a single JSON file)
 const j = out.json;
-j.buffers.forEach(b => { b.uri = 'data:application/octet-stream;base64,' + Buffer.from(out.resources[b.uri]).toString('base64'); });
+const keys = Object.keys(out.resources);
+j.buffers.forEach((b, i) => { const r = out.resources[b.uri] ?? out.resources[keys[i]]; b.uri = 'data:application/octet-stream;base64,' + Buffer.from(r).toString('base64'); });
 (j.images || []).forEach(im => { if (im.uri && out.resources[im.uri]) im.uri = `data:${im.mimeType || 'image/jpeg'};base64,` + Buffer.from(out.resources[im.uri]).toString('base64'); });
 fs.writeFileSync(process.argv[3], JSON.stringify(j));
