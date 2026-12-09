@@ -33,7 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system
 #veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,8,6,.5) 0%,rgba(10,8,6,0) 26%,rgba(10,8,6,0) 60%,rgba(10,8,6,.72) 100%)}
 .top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px max(4vw,16px);font-size:14px}
 .top b{font:600 20px 'Cormorant Garamond',serif;letter-spacing:.04em}
-.pill{all:unset;cursor:pointer;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(8px);background:rgba(18,16,13,.38);font:500 14px Manrope,sans-serif;transition:background .3s,border-color .3s,opacity .5s}
+.pill{all:unset;cursor:pointer;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;background:rgba(18,16,13,.6);font:500 14px Manrope,sans-serif;transition:background .3s,border-color .3s,opacity .5s}
 .pill:hover{background:rgba(18,16,13,.62);border-color:rgba(239,232,221,.34)}
 .pill:focus-visible,.lbl:focus-visible,.chip:focus-visible,.go:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .fade{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -54,7 +54,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system
 .lbl{all:unset;position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .6s ease}
 .lbl i{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 6px rgba(194,154,91,.28);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 11px rgba(194,154,91,.08)}}
-.lbl span{white-space:nowrap;padding:9px 16px;border-radius:999px;background:rgba(18,16,13,.62);backdrop-filter:blur(8px);border:1px solid var(--line);font:600 14px Manrope,sans-serif;color:var(--ink)}
+.lbl span{white-space:nowrap;padding:9px 16px;border-radius:999px;background:rgba(18,16,13,.72);border:1px solid var(--line);font:600 14px Manrope,sans-serif;color:var(--ink)}
 .lbl small{display:block;font-weight:500;font-size:12px;color:var(--mute);text-align:center}
 .lbl:hover span{background:rgba(18,16,13,.85);border-color:var(--acc)}
 .lbl.edge-l{transform:translate(0,-50%)}.lbl.edge-r{transform:translate(-100%,-50%)}
@@ -64,7 +64,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system
 .card h2{font:500 clamp(38px,5.2vw,64px)/1.0 'Cormorant Garamond',Georgia,serif;margin:.2em 0 .3em;text-wrap:balance}
 .card p{margin:0 0 20px;color:var(--mute);font-size:17px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.chip{all:unset;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(18,16,13,.42);backdrop-filter:blur(8px);display:inline-flex;align-items:center;font:500 14px Manrope,sans-serif;color:var(--ink);transition:background .3s,border-color .3s}
+.chip{all:unset;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(18,16,13,.6);display:inline-flex;align-items:center;font:500 14px Manrope,sans-serif;color:var(--ink);transition:background .3s,border-color .3s}
 .chip:hover{border-color:var(--acc)}
 .chip.back{background:var(--ink);color:#16120c;border-color:var(--ink)}
 .status{position:absolute;right:max(4vw,16px);bottom:max(4vh,20px);z-index:4;font-size:12px;color:var(--mute)}

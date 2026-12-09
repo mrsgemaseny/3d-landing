@@ -95,7 +95,7 @@ RectAreaLightUniformsLib.init();
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xcfd9e3);
 const pm=new THREE.PMREMGenerator(R); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.35;
 new THREE.TextureLoader().load(SKY_URL,t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;
-  scene.background=t;scene.backgroundRotation.y=Math.PI*0.5;scene.environment=pm.fromEquirectangular(t).texture;scene.environmentIntensity=0.45});
+  scene.background=t;scene.backgroundRotation.y=Math.PI*0.5;scene.environment=pm.fromEquirectangular(t).texture;scene.environmentIntensity=0.45;dirty=true});
 const cam=new THREE.PerspectiveCamera(70,1,0.05,600);
 scene.add(new THREE.HemisphereLight(0xfff4e6,0x6e6052,0.25));
 // sun through the north windows, with soft shadows
@@ -120,8 +120,10 @@ const ao=new GTAOPass(scene,cam,innerWidth,innerHeight);
 ao.updateGtaoMaterial({radius:0.55,distanceExponent:1.4,thickness:1.2,scale:1.25,samples:16});
 ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});
 ao.blendIntensity=1.0; composer.addPass(ao);
+const aoSize=ao.setSize.bind(ao); ao.setSize=(w,h)=>aoSize(Math.ceil(w/2),Math.ceil(h/2));
+let dirty=true; const lastM=new Float32Array(16);
 composer.addPass(new OutputPass());
-function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);composer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);composer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
 addEventListener('resize',resize); resize();
 
 // world-space planar UVs for meshes exported without UVs (floor slabs)
@@ -169,6 +171,7 @@ new GLTFLoader(gltfManager).load('apartment.json',g=>{
     if(mn==='WEB_floor_tiles_04') worldUV(o,1.2,tileTex());
     if(mn==='WEB_beige_wall_001'){m.roughness=0.9}
   });
+  R.shadowMap.autoUpdate=false; R.shadowMap.needsUpdate=true; dirty=true;
   goRoom(0,true);
   const l=document.getElementById('load'); l.style.opacity=0; setTimeout(()=>l.remove(),700);
 },e=>{const t=e.total||22000000; document.getElementById('lb').style.width=Math.min(100,e.loaded/t*100)+'%';
@@ -188,7 +191,7 @@ function moveTo(p,y,pi,instant){if(instant){cam.position.copy(p);yaw=y;pitch=pi;
   let dy=((y-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;
   tween={a:cam.position.clone(),b:p.clone(),y0:yaw,y1:yaw+dy,p0:pitch,p1:pi??pitch,t:0}}
 function setMode(m){mode=m;document.getElementById('mWalk').setAttribute('aria-pressed',m==='walk');document.getElementById('mTop').setAttribute('aria-pressed',m==='top');
-  orbit.enabled=m==='top'; if(ceiling) ceiling.visible=m==='walk';
+  orbit.enabled=m==='top'; if(ceiling) ceiling.visible=m==='walk'; R.shadowMap.needsUpdate=true; dirty=true;
   if(m==='top'){cam.position.set(2,15,9);orbit.target.set(0,0,0);orbit.update()} else goRoom(1,true)}
 document.getElementById('mWalk').onclick=()=>setMode('walk');
 document.getElementById('mTop').onclick=()=>setMode('top');
@@ -217,7 +220,9 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
     cam.rotation.set(0,0,0);cam.rotation.order='YXZ';cam.rotation.y=yaw;cam.rotation.x=pitch;
   } else orbit.update();
   const bx=cam.position.x, by=-cam.position.z; plan.setAttribute('cx',(bx/S+243.5)/4.9); plan.setAttribute('cy',(-by/S+314)/4.9);
-  composer.render()}
+  cam.updateMatrixWorld(); const e=cam.matrixWorld.elements; let moved=false;
+  for(let i=0;i<16;i++){if(Math.abs(e[i]-lastM[i])>1e-6){moved=true;lastM[i]=e[i]}}
+  if(moved||dirty){composer.render();dirty=false}}
 frame();
 // mini plan: rooms as rectangles in plan px (/9.8 => svg units)
 const RECTS=[[625,30,925,625],[345,165,625,493],[55,165,345,493],[195,493,625,810],[55,870,320,1220],[55,640,190,865],[55,495,200,635],[463,810,605,970],[300,20,545,140]];
