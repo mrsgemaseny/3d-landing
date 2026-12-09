@@ -48,6 +48,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-
   <div class="modes" role="group" aria-label="Режим просмотра">
     <button class="btn" id="mWalk" aria-pressed="true">Прогулка</button>
     <button class="btn" id="mTop" aria-pressed="false">Сверху</button>
+    <button class="btn" id="mExplore">Исследовать</button>
   </div>
 </section>
 
@@ -60,12 +61,19 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-
 #load div{width:min(320px,70vw);text-align:center}
 #load i{display:block;height:2px;background:var(--line);margin-top:12px}
 #load i b{display:block;height:100%;width:0;background:var(--acc)}
+/* explore: interface gone, mouse turns the head, Esc returns */
+body.explore .card,body.explore .rooms,body.explore .hint,body.explore #plan{opacity:0;pointer-events:none}
+.card,.rooms,.hint,#plan{transition:opacity .35s}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35);z-index:4;display:none;pointer-events:none}
+#escTip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(20,22,18,.72);color:#efe8dd;font:500 13px Manrope,sans-serif;padding:8px 14px;border-radius:999px;z-index:4;display:none;pointer-events:none;transition:opacity .6s}
+body.explore #cross,body.explore #escTip{display:block}
 #plan{position:fixed;right:16px;bottom:70px;width:150px;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;z-index:3}
 @media(max-width:600px){.card{left:8px;right:8px;top:8px;max-width:none;padding:12px 14px}.card h1{font-size:24px}.hint{display:none}#plan{display:none}.facts b{font-size:17px}}
 </style>
 <nav class="rooms" id="rooms" aria-label="Комнаты"></nav>
 <aside class="hint" id="hint">Тяните мышью, чтобы осмотреться. <kbd>W A S D</kbd> или стрелки для ходьбы, клик по полу переносит туда.</aside>
 <svg id="plan" viewBox="0 0 100 136" aria-label="Мини-план"><g id="planG"></g><circle id="me" r="3" fill="#b08a4e"/></svg>
+<div id="cross"></div><div id="escTip">Мышь — осмотреться, W A S D — идти, клик — перейти к точке, Esc — выйти</div>
 <div id="fade" style="position:fixed;inset:0;background:#141612;opacity:0;pointer-events:none;transition:opacity .28s;z-index:2"></div>
 <div id="load"><div><div style="font:600 26px 'Cormorant Garamond',serif">Hyde Park Shymkent</div><div id="lt">Загрузка модели…</div><i><b id="lb"></b></i></div></div>
 
@@ -196,13 +204,42 @@ function setMode(m){mode=m;document.getElementById('mWalk').setAttribute('aria-p
 document.getElementById('mWalk').onclick=()=>setMode('walk');
 document.getElementById('mTop').onclick=()=>setMode('top');
 
+// Explore: pointer lock gives endless 360-degree mouse look; where a frame forbids it, plain mouse movement still turns the view
+let exploring=false, locked=false, lastMX=null, tipTimer=0;
+const escTip=document.getElementById('escTip');
+function enterExplore(){
+  if(mode!=='walk') setMode('walk');
+  exploring=true; document.body.classList.add('explore'); lastMX=null; tween=null; cv.focus({preventScroll:true});
+  escTip.style.opacity=1; clearTimeout(tipTimer); tipTimer=setTimeout(()=>escTip.style.opacity=0,4000);
+  try{ const r=cv.requestPointerLock({unadjustedMovement:true}); if(r&&r.catch) r.catch(()=>cv.requestPointerLock()); }catch(e){}
+}
+function exitExplore(){
+  if(!exploring) return; exploring=false; document.body.classList.remove('explore');
+  for(const k in keys) keys[k]=false;
+  if(document.pointerLockElement===cv) document.exitPointerLock();
+}
+document.getElementById('mExplore').onclick=enterExplore;
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv; if(!locked&&exploring) exitExplore()}); // Esc unlocks first
+document.addEventListener('pointerlockerror',()=>{locked=false});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&exploring) exitExplore()});
+addEventListener('mousemove',e=>{
+  if(!exploring) return;
+  let dx=e.movementX, dy=e.movementY;
+  if(!locked){ if(lastMX){dx=e.clientX-lastMX[0];dy=e.clientY-lastMX[1]} else {dx=dy=0} lastMX=[e.clientX,e.clientY] }
+  yaw-=dx*0.0022; pitch=Math.max(-1.25,Math.min(1.25,pitch-dy*0.0022)); tween=null;
+});
+function exploreClick(){
+  ndc.set(0,0); ray.setFromCamera(ndc,cam); ray.far=Infinity;
+  const h=ray.intersectObjects(floors,false)[0]; if(h){const p=h.point.clone();p.y=1.6;moveTo(p,yaw,pitch)}
+}
+
 // look + click-to-walk
 let drag=null; const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
-cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;drag={x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;if(exploring){exploreClick();return}drag={x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);
   yaw+=dx*0.004;pitch=Math.max(-1.2,Math.min(1.2,pitch+dy*0.004));drag.x=e.clientX;drag.y=e.clientY;tween=null});
 cv.addEventListener('pointerup',e=>{if(!drag)return;const click=drag.moved<6;drag=null;if(!click)return;
-  ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);
+  ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);ray.far=Infinity;
   const h=ray.intersectObjects(floors,false)[0]; if(h){const p=h.point.clone();p.y=1.6;moveTo(p,yaw,pitch)}});
 // physical key codes, so WASD works on any keyboard layout (on the Russian one e.key is ц/ф/ы/в)
 const CODE={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
